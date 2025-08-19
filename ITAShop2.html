@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>ITA_shop 🇮🇹</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+    }
+
+    /* Pagina iniziale */
+    #loginPage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+      background: linear-gradient(135deg, #1976d2, #42a5f5);
+      color: white;
+    }
+
+    #loginPage input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 10px;
+    }
+
+    #loginPage button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #0d47a1;
+      color: white;
+    }
+
+    /* Layout con sidebar */
+    #app {
+      display: none;
+      flex-direction: row;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: #222;
+      color: white;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .sidebar button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      background: #444;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .sidebar button:hover {
+      background: #666;
+    }
+
+    .content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    /* Carta Bancomat */
+    .card {
+      width: 400px;
+      height: 230px;
+      border-radius: 20px;
+      padding: 20px;
+      color: white;
+      background: linear-gradient(135deg, #0d47a1, #1976d2, #42a5f5);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      font-family: monospace;
+      margin: 20px 0 0 0;
+      position: relative;
+    }
+
+    .chip {
+      width: 50px;
+      height: 40px;
+      background: linear-gradient(135deg, #d4af37, #ffd700);
+      border-radius: 6px;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+    }
+
+    .card-title {
+      position: absolute;
+      top: 25px;
+      right: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .card-number {
+      font-size: 22px;
+      letter-spacing: 3px;
+      text-align: center;
+      margin-top: 90px;
+    }
+
+    .card-footer {
+      position: absolute;
+      bottom: 20px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-family: monospace;
+    }
+
+    #cardHolder {
+      font-weight: bold;
+    }
+
+    #cardPin {
+      font-weight: bold;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Pagina iniziale -->
+  <div id="loginPage">
+    <h1>Benvenuto in ITA_shop 🇮🇹</h1>
+    <p>Inserisci il tuo nome Discord per continuare:</p>
+    <input type="text" id="discordName" placeholder="Nome Discord">
+    <button id="enterBtn">Entra</button>
+  </div>
+
+  <!-- App con sidebar -->
+  <div id="app">
+    <div class="sidebar">
+      <h2>ITA_shop 🇮🇹</h2>
+      <button onclick="showPage('negozio')">🛒 Negozio</button>
+      <button onclick="showPage('inventario')">🎒 Inventario</button>
+      <button onclick="showPage('bancomat')">💳 Bancomat</button>
+    </div>
+
+    <div class="content">
+      <!-- Pagina Negozio -->
+      <div id="negozio" class="page">
+        <h1>Negozio</h1>
+        <p>Qui ci saranno gli oggetti in vendita.</p>
+      </div>
+
+      <!-- Pagina Inventario -->
+      <div id="inventario" class="page">
+        <h1>Inventario</h1>
+        <p>Qui vedrai gli oggetti acquistati.</p>
+      </div>
+
+      <!-- Pagina Bancomat -->
+      <div id="bancomat" class="page">
+        <h1>Bancomat Virtuale</h1>
+        <div class="card">
+          <div class="chip"></div>
+          <div class="card-title">ITA_card 🇮🇹</div>
+          <div class="card-number" id="cardNumber"></div>
+          <div class="card-footer">
+            <span id="cardHolder"></span>
+            <span id="cardPin">PIN: 0000</span>
+          </div>
+        </div>
+        <p id="balanceMsg">Saldo attuale: <span id="coinsBank">100</span> ITACoin</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let playerName = "";
+    let balance = 100;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("enterBtn").addEventListener("click", enterShop);
+    });
+
+    function enterShop() {
+      const nameInput = document.getElementById("discordName").value.trim();
+      if (!nameInput) {
+        alert("Inserisci un nome Discord valido!");
+        return;
+      }
+      playerName = nameInput;
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("app").style.display = "flex";
+      showPage('negozio');
+      generaCarta();
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach(p => p.style.display = "none");
+      document.getElementById(pageId).style.display = "block";
+    }
+
+    function generaCarta() {
+      // Numero 16 cifre centrato
+      let num = "";
+      for (let i = 0; i < 4; i++) {
+        num += Math.floor(1000 + Math.random() * 9000) + (i < 3 ? " " : "");
+      }
+      const pin = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById("cardNumber").innerText = num;
+      document.getElementById("cardPin").innerText = "PIN: " + pin;
+      document.getElementById("cardHolder").innerText = playerName.toUpperCase();
+    }
+  </script>
+
+</body>
+</html>
+
+
